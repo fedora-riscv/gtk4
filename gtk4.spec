@@ -16,7 +16,7 @@
 %global __provides_exclude_from ^%{_libdir}/gtk-4.0
 
 Name:           gtk4
-Version:        3.99.1
+Version:        3.99.2
 Release:        1%{?dist}
 Summary:        GTK graphical user interface library
 
@@ -218,6 +218,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_mandir}/man1/gtk4-widget-factory.1*
 
 %changelog
+* Tue Sep 29 2020 Kalev Lember <klember@redhat.com> - 3.99.2-1
+- Update to 3.99.2
+
 * Thu Sep 03 2020 Kalev Lember <klember@redhat.com> - 3.99.1-1
 - Update to 3.99.1
 - Drop wayland build conditionals
