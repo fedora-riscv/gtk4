@@ -17,7 +17,7 @@
 
 Name:           gtk4
 Version:        4.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
@@ -141,7 +141,7 @@ cp -a %{SOURCE1} gtk/theme/HighContrast/HighContrast-dark.css
 %ifarch armv7hl
 %define _lto_cflags %{nil}
 %endif
-export CFLAGS='-fno-strict-aliasing %optflags'
+export CFLAGS='-fno-strict-aliasing -DG_DISABLE_CAST_CHECKS -DG_DISABLE_ASSERT %optflags'
 %meson \
         -Dx11-backend=true \
         -Dwayland-backend=true \
@@ -245,6 +245,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/gtk-doc
 
 %changelog
+* Mon Feb 01 2021 Kalev Lember <klember@redhat.com> - 4.0.2-3
+- Disable asserts and cast checks
+
 * Tue Jan 19 2021 Kalev Lember <klember@redhat.com> - 4.0.2-2
 - Avoid rebuilding stylesheets with sassc during the build
 
