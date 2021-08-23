@@ -17,7 +17,7 @@
 
 Name:           gtk4
 Version:        4.2.1
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
@@ -34,7 +34,6 @@ BuildRequires:  meson
 BuildRequires:  pkgconfig(avahi-gobject)
 BuildRequires:  pkgconfig(cairo) >= %{cairo_version}
 BuildRequires:  pkgconfig(cairo-gobject) >= %{cairo_version}
-BuildRequires:  pkgconfig(cloudproviders)
 BuildRequires:  pkgconfig(colord)
 BuildRequires:  pkgconfig(egl)
 BuildRequires:  pkgconfig(epoxy)
@@ -129,7 +128,6 @@ export CFLAGS='-fno-strict-aliasing -DG_DISABLE_CAST_CHECKS -DG_DISABLE_ASSERT %
         -Dmedia-gstreamer=enabled \
         -Dvulkan=disabled \
         -Dxinerama=enabled \
-        -Dcloudproviders=enabled \
         -Dsysprof=enabled \
         -Dcolord=enabled \
         -Dsassc=disabled \
@@ -229,6 +227,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/doc/gtk4/
 
 %changelog
+* Mon Aug 23 2021 Kalev Lember <klember@redhat.com> - 4.2.1-2
+- Remove cloudproviders support again, as per upstream suggestion
+
 * Wed May 05 2021 Kalev Lember <klember@redhat.com> - 4.2.1-1
 - Update to 4.2.1
 
