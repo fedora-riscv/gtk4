@@ -17,7 +17,7 @@
 
 Name:           gtk4
 Version:        4.2.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
@@ -149,7 +149,6 @@ rm $RPM_BUILD_ROOT%{_mandir}/man1/gtk4-broadwayd.1*
 
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gtk-4.0
 mkdir -p $RPM_BUILD_ROOT%{_libdir}/gtk-4.0/modules
-mkdir -p $RPM_BUILD_ROOT%{_libdir}/gtk-4.0/%{bin_version}/theming-engines
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
@@ -164,7 +163,6 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %dir %{_libdir}/gtk-4.0/%{bin_version}
 %{_libdir}/gtk-4.0/%{bin_version}/media/
 %{_libdir}/gtk-4.0/%{bin_version}/printbackends/
-%{_libdir}/gtk-4.0/%{bin_version}/theming-engines/
 %{_libdir}/gtk-4.0/modules
 %{_libdir}/girepository-1.0
 %{_mandir}/man1/gtk4-launch.1*
@@ -227,6 +225,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/doc/gtk4/
 
 %changelog
+* Thu Sep 30 2021 Kalev Lember <klember@redhat.com> - 4.2.1-3
+- Stop creating empty theming-engines directory as it's no longer used
+
 * Mon Aug 23 2021 Kalev Lember <klember@redhat.com> - 4.2.1-2
 - Remove cloudproviders support again, as per upstream suggestion
 
