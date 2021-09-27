@@ -17,7 +17,7 @@
 
 Name:           gtk4
 Version:        4.2.1
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
@@ -47,6 +47,7 @@ BuildRequires:  pkgconfig(pango) >= %{pango_version}
 BuildRequires:  pkgconfig(rest-0.7)
 BuildRequires:  pkgconfig(sysprof-4)
 BuildRequires:  pkgconfig(sysprof-capture-4)
+BuildRequires:  pkgconfig(tracker-sparql-3.0)
 BuildRequires:  pkgconfig(wayland-client) >= %{wayland_version}
 BuildRequires:  pkgconfig(wayland-cursor) >= %{wayland_version}
 BuildRequires:  pkgconfig(wayland-egl) >= %{wayland_version}
@@ -129,6 +130,7 @@ export CFLAGS='-fno-strict-aliasing -DG_DISABLE_CAST_CHECKS -DG_DISABLE_ASSERT %
         -Dvulkan=disabled \
         -Dxinerama=enabled \
         -Dsysprof=enabled \
+        -Dtracker=enabled \
         -Dcolord=enabled \
         -Dsassc=disabled \
         -Dgtk_doc=true \
@@ -225,6 +227,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/doc/gtk4/
 
 %changelog
+* Thu Sep 30 2021 Kalev Lember <klember@redhat.com> - 4.1.1-4
+- Build with tracker support enabled (#1908874)
+
 * Thu Sep 30 2021 Kalev Lember <klember@redhat.com> - 4.2.1-3
 - Stop creating empty theming-engines directory as it's no longer used
 
