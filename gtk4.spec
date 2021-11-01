@@ -108,7 +108,8 @@ for writing applications with version 4 of the GTK widget toolkit.
 
 %package devel-docs
 Summary: Developer documentation for GTK
-Requires: gtk4%{?_isa} = %{version}-%{release}
+BuildArch: noarch
+Requires: gtk4 = %{version}-%{release}
 
 %description devel-docs
 This package contains developer documentation for version 4 of the GTK
@@ -232,6 +233,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 * Mon Nov 01 2021 Kalev Lember <klember@redhat.com> - 4.4.1-1
 - Update to 4.4.1
 - Go back to using bundled gi-docgen as the one in F35 is too old
+- Build -devel-docs as noarch (#2018991)
 
 * Mon Sep 27 2021 Kalev Lember <klember@redhat.com> - 4.4.0-4
 - Build with tracker support enabled (#1908874)
