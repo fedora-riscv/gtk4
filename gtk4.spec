@@ -6,8 +6,8 @@
 %global pango_version 1.47.0
 %global cairo_version 1.14.0
 %global gdk_pixbuf_version 2.30.0
-%global wayland_protocols_version 1.20
-%global wayland_version 1.14.91
+%global wayland_protocols_version 1.21
+%global wayland_version 1.16.91
 %global epoxy_version 1.4
 
 %global bin_version 4.0.0
@@ -16,13 +16,13 @@
 %global __provides_exclude_from ^%{_libdir}/gtk-4.0
 
 Name:           gtk4
-Version:        4.2.1
-Release:        4%{?dist}
+Version:        4.4.1
+Release:        1%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
 URL:            https://www.gtk.org
-Source0:        https://download.gnome.org/sources/gtk/4.2/gtk-%{version}.tar.xz
+Source0:        https://download.gnome.org/sources/gtk/4.4/gtk-%{version}.tar.xz
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
@@ -108,11 +108,19 @@ for writing applications with version 4 of the GTK widget toolkit.
 
 %package devel-docs
 Summary: Developer documentation for GTK
-Requires: gtk4%{?_isa} = %{version}-%{release}
+BuildArch: noarch
+Requires: gtk4 = %{version}-%{release}
 
 %description devel-docs
 This package contains developer documentation for version 4 of the GTK
 widget toolkit.
+
+%package devel-tools
+Summary: Developer tools for GTK
+Requires: gtk4%{?_isa} = %{version}-%{release}
+
+%description devel-tools
+This package contains helpful applications for developers using GTK.
 
 %prep
 %autosetup -p1 -n gtk-%{version}
@@ -120,19 +128,12 @@ widget toolkit.
 %build
 export CFLAGS='-fno-strict-aliasing -DG_DISABLE_CAST_CHECKS -DG_DISABLE_ASSERT %optflags'
 %meson \
-        -Dx11-backend=true \
-        -Dwayland-backend=true \
 %if 0%{?with_broadway}
         -Dbroadway-backend=true \
 %endif
-        -Dmedia-ffmpeg=disabled \
-        -Dmedia-gstreamer=enabled \
-        -Dvulkan=disabled \
-        -Dxinerama=enabled \
         -Dsysprof=enabled \
         -Dtracker=enabled \
         -Dcolord=enabled \
-        -Dsassc=disabled \
         -Dgtk_doc=true \
         -Dman-pages=true \
         -Dinstall-tests=false
@@ -185,37 +186,15 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_includedir}/*
 %{_libdir}/pkgconfig/*
 %{_bindir}/gtk4-builder-tool
-%{_bindir}/gtk4-demo
 %{_bindir}/gtk4-encode-symbolic-svg
-%{_bindir}/gtk4-icon-browser
 %{_bindir}/gtk4-query-settings
-%{_datadir}/applications/org.gtk.Demo4.desktop
-%{_datadir}/applications/org.gtk.IconBrowser4.desktop
-%{_datadir}/applications/org.gtk.PrintEditor4.desktop
-%{_datadir}/applications/org.gtk.WidgetFactory4.desktop
-%{_datadir}/icons/hicolor/*/apps/org.gtk.Demo4*.svg
-%{_datadir}/icons/hicolor/*/apps/org.gtk.IconBrowser4*.svg
-%{_datadir}/icons/hicolor/*/apps/org.gtk.PrintEditor4*.svg
-%{_datadir}/icons/hicolor/*/apps/org.gtk.WidgetFactory4*.svg
-%{_bindir}/gtk4-demo-application
-%{_bindir}/gtk4-print-editor
-%{_bindir}/gtk4-widget-factory
 %{_datadir}/gettext/
 %{_datadir}/gir-1.0
-%{_datadir}/glib-2.0/schemas/org.gtk.Demo4.gschema.xml
 %{_datadir}/gtk-4.0/gtk4builder.rng
 %{_datadir}/gtk-4.0/valgrind/
-%{_datadir}/metainfo/org.gtk.Demo4.appdata.xml
-%{_datadir}/metainfo/org.gtk.IconBrowser4.appdata.xml
-%{_datadir}/metainfo/org.gtk.PrintEditor4.appdata.xml
-%{_datadir}/metainfo/org.gtk.WidgetFactory4.appdata.xml
 %{_mandir}/man1/gtk4-builder-tool.1*
-%{_mandir}/man1/gtk4-demo.1*
-%{_mandir}/man1/gtk4-demo-application.1*
 %{_mandir}/man1/gtk4-encode-symbolic-svg.1*
-%{_mandir}/man1/gtk4-icon-browser.1*
 %{_mandir}/man1/gtk4-query-settings.1*
-%{_mandir}/man1/gtk4-widget-factory.1*
 
 %files devel-docs
 %{_datadir}/doc/gdk4/
@@ -226,15 +205,52 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_datadir}/doc/gsk4/
 %{_datadir}/doc/gtk4/
 
+%files devel-tools
+%{_bindir}/gtk4-demo
+%{_bindir}/gtk4-demo-application
+%{_bindir}/gtk4-icon-browser
+%{_bindir}/gtk4-print-editor
+%{_bindir}/gtk4-widget-factory
+%{_datadir}/applications/org.gtk.Demo4.desktop
+%{_datadir}/applications/org.gtk.IconBrowser4.desktop
+%{_datadir}/applications/org.gtk.PrintEditor4.desktop
+%{_datadir}/applications/org.gtk.WidgetFactory4.desktop
+%{_datadir}/icons/hicolor/*/apps/org.gtk.Demo4*.svg
+%{_datadir}/icons/hicolor/*/apps/org.gtk.IconBrowser4*.svg
+%{_datadir}/icons/hicolor/*/apps/org.gtk.PrintEditor4*.svg
+%{_datadir}/icons/hicolor/*/apps/org.gtk.WidgetFactory4*.svg
+%{_datadir}/glib-2.0/schemas/org.gtk.Demo4.gschema.xml
+%{_datadir}/metainfo/org.gtk.Demo4.appdata.xml
+%{_datadir}/metainfo/org.gtk.IconBrowser4.appdata.xml
+%{_datadir}/metainfo/org.gtk.PrintEditor4.appdata.xml
+%{_datadir}/metainfo/org.gtk.WidgetFactory4.appdata.xml
+%{_mandir}/man1/gtk4-demo.1*
+%{_mandir}/man1/gtk4-demo-application.1*
+%{_mandir}/man1/gtk4-icon-browser.1*
+%{_mandir}/man1/gtk4-widget-factory.1*
+
 %changelog
-* Thu Sep 30 2021 Kalev Lember <klember@redhat.com> - 4.1.1-4
+* Mon Nov 01 2021 Kalev Lember <klember@redhat.com> - 4.4.1-1
+- Update to 4.4.1
+- Go back to using bundled gi-docgen as the one in F35 is too old
+- Build -devel-docs as noarch (#2018991)
+
+* Mon Sep 27 2021 Kalev Lember <klember@redhat.com> - 4.4.0-4
 - Build with tracker support enabled (#1908874)
 
-* Thu Sep 30 2021 Kalev Lember <klember@redhat.com> - 4.2.1-3
+* Mon Sep 20 2021 Kalev Lember <klember@redhat.com> - 4.4.0-3
 - Stop creating empty theming-engines directory as it's no longer used
 
-* Mon Aug 23 2021 Kalev Lember <klember@redhat.com> - 4.2.1-2
+* Thu Sep 02 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 4.4.0-2
+- Split developer tools out to devel-tools subpackage
+
+* Mon Aug 23 2021 Kalev Lember <klember@redhat.com> - 4.4.0-1
+- Update to 4.4.0
+- Switch to using new gi-docgen package instead of the bundled copy
 - Remove cloudproviders support again, as per upstream suggestion
+
+* Thu Jul 22 2021 Fedora Release Engineering <releng@fedoraproject.org> - 4.2.1-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_35_Mass_Rebuild
 
 * Wed May 05 2021 Kalev Lember <klember@redhat.com> - 4.2.1-1
 - Update to 4.2.1
