@@ -30,7 +30,6 @@ BuildRequires:  docbook-style-xsl
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
-BuildRequires:  gi-docgen
 BuildRequires:  meson
 BuildRequires:  pkgconfig(avahi-gobject)
 BuildRequires:  pkgconfig(cairo) >= %{cairo_version}
@@ -62,6 +61,12 @@ BuildRequires:  pkgconfig(xinerama)
 BuildRequires:  pkgconfig(xkbcommon)
 BuildRequires:  pkgconfig(xrandr)
 BuildRequires:  pkgconfig(xrender)
+BuildRequires:  python3-jinja2
+BuildRequires:  python3-markdown
+BuildRequires:  python3-markupsafe
+BuildRequires:  python3-pygments
+BuildRequires:  python3-toml
+BuildRequires:  python3-typogrify
 BuildRequires:  /usr/bin/xsltproc
 
 # standard icons
@@ -226,6 +231,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %changelog
 * Mon Nov 01 2021 Kalev Lember <klember@redhat.com> - 4.4.1-1
 - Update to 4.4.1
+- Go back to using bundled gi-docgen as the one in F35 is too old
 
 * Mon Sep 27 2021 Kalev Lember <klember@redhat.com> - 4.4.0-4
 - Build with tracker support enabled (#1908874)
