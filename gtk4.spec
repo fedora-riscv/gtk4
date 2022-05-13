@@ -16,19 +16,13 @@
 %global __provides_exclude_from ^%{_libdir}/gtk-4.0
 
 Name:           gtk4
-Version:        4.6.3
+Version:        4.6.4
 Release:        1%{?dist}
 Summary:        GTK graphical user interface library
 
 License:        LGPLv2+
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.6/gtk-%{version}.tar.xz
-# Fix "gtk_widget_measure: assertion 'for_size >= -1' failed" loop bug
-# Patch proposed by Benjamin Otte, no MR yet
-# https://bugzilla.redhat.com/show_bug.cgi?id=2071228
-# https://gitlab.gnome.org/GNOME/gtk/-/issues/4517
-# https://gitlab.gnome.org/GNOME/gtk/-/commit/90e372fb8e55fa2176d019dd5875a667ed8d3fbc
-Patch1:         90e372fb8e55fa2176d019dd5875a667ed8d3fbc.patch
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
@@ -233,6 +227,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_mandir}/man1/gtk4-widget-factory.1*
 
 %changelog
+* Fri May 13 2022 David King <amigadave@amigadave.com> - 4.6.4-1
+- Update to 4.6.4
+
 * Thu Apr 28 2022 David King <amigadave@amigadave.com> - 4.6.3-1
 - Update to 4.6.3
 
