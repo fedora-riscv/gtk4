@@ -16,7 +16,7 @@
 %global __provides_exclude_from ^%{_libdir}/gtk-4.0
 
 Name:           gtk4
-Version:        4.6.8
+Version:        4.6.9
 Release:        1%{?dist}
 Summary:        GTK graphical user interface library
 
@@ -227,6 +227,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_mandir}/man1/gtk4-widget-factory.1*
 
 %changelog
+* Thu Apr 27 2023 David King <amigadave@amigadave.com> - 4.6.9-1
+- Update to 4.6.9
+
 * Mon Oct 31 2022 David King <amigadave@amigadave.com> - 4.6.8-1
 - Update to 4.6.8
 
