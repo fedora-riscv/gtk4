@@ -32,6 +32,10 @@ Patch0:         0001-Revert-Meson-Simplify-pkgconfig-file-generator.patch
 # https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/5873
 Patch1:         gtk-4.10.3-fix-nautilus-deletion.patch
 
+# Backport this fix until GTK4 4.10.4 is released
+# https://gitlab.gnome.org/GNOME/mutter/-/issues/2805
+Patch2:         0002-Invalidate-whole-surface-after-size-change.patch
+
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  docbook-style-xsl
