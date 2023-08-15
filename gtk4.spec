@@ -160,8 +160,6 @@ rm $RPM_BUILD_ROOT%{_mandir}/man1/gtk4-broadwayd.1*
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/gtk-4.0
 mkdir -p $RPM_BUILD_ROOT%{_libdir}/gtk-4.0/modules
 
-install -p %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/gtk-4.0/
-
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 
