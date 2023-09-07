@@ -167,7 +167,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_libdir}/gtk-4.0/%{bin_version}/media/
 %{_libdir}/gtk-4.0/%{bin_version}/printbackends/
 %{_libdir}/gtk-4.0/modules
-%{_libdir}/girepository-1.0
+%{_libdir}/girepository-1.0/
 %{_mandir}/man1/gtk4-launch.1*
 %{_mandir}/man1/gtk4-update-icon-cache.1*
 %{_datadir}/glib-2.0/schemas/org.gtk.gtk4.Settings.ColorChooser.gschema.xml
@@ -189,7 +189,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_bindir}/gtk4-encode-symbolic-svg
 %{_bindir}/gtk4-query-settings
 %{_datadir}/gettext/
-%{_datadir}/gir-1.0
+%{_datadir}/gir-1.0/
 %{_datadir}/gtk-4.0/gtk4builder.rng
 %{_datadir}/gtk-4.0/valgrind/
 %{_mandir}/man1/gtk4-builder-tool.1*
