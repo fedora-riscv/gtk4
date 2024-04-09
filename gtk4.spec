@@ -32,6 +32,9 @@ License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.14/gtk-%{version}.tar.xz
 
+# https://gitlab.gnome.org/GNOME/gtk/-/issues/6610
+Patch:          snapshot-crash.patch
+
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  docbook-style-xsl
