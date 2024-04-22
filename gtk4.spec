@@ -3,8 +3,8 @@
 %endif
 
 %global glib2_version 2.76.0
-%global pango_version 1.50.0
-%global cairo_version 1.14.0
+%global pango_version 1.52.0
+%global cairo_version 1.18.0
 %global gdk_pixbuf_version 2.30.0
 %global wayland_protocols_version 1.31
 %global wayland_version 1.21.0
@@ -24,13 +24,13 @@
 %endif
 
 Name:           gtk4
-Version:        4.14.3
+Version:        4.15.0
 Release:        %autorelease
 Summary:        GTK graphical user interface library
 
 License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
-Source0:        https://download.gnome.org/sources/gtk/4.14/gtk-%{version}.tar.xz
+Source0:        https://download.gnome.org/sources/gtk/4.15/gtk-%{version}.tar.xz
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
@@ -146,8 +146,11 @@ export CFLAGS='-fno-strict-aliasing -DG_DISABLE_CAST_CHECKS -DG_DISABLE_ASSERT %
         -Dsysprof=enabled \
         -Dtracker=enabled \
         -Dcolord=enabled \
-        -Dgtk_doc=true \
-        -Dman-pages=true
+        -Ddocumentation=true \
+        -Dman-pages=true \
+        -Dbuild-testsuite=false \
+        -Dbuild-tests=false \
+        -Dbuild-examples=false
 
 %meson_build
 
