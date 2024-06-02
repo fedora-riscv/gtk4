@@ -1,0 +1,46 @@
+From 77f0e5e1ba473b5ba5a5e42acafcd3368a1a52ba Mon Sep 17 00:00:00 2001
+From: Matthias Clasen <mclasen@redhat.com>
+Date: Sun, 2 Jun 2024 12:06:41 -0400
+Subject: [PATCH] wayland: Add missing listeners
+
+Now that we are using version 6 of the compositor interface,
+we need to have preferred scale and bufer transform callbacks
+everywhere.
+---
+ gdk/wayland/gdkseat-wayland.c | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/gdk/wayland/gdkseat-wayland.c b/gdk/wayland/gdkseat-wayland.c
+index 4854b6a3e1..968a385540 100644
+--- a/gdk/wayland/gdkseat-wayland.c
++++ b/gdk/wayland/gdkseat-wayland.c
+@@ -3866,9 +3866,25 @@ pointer_surface_leave (void              *data,
+   pointer_surface_update_scale (device);
+ }
+ 
++static void
++pointer_surface_preferred_buffer_scale (void              *data,
++                                        struct wl_surface *wl_surface,
++                                        int32_t            factor)
++{
++}
++
++static void
++pointer_surface_preferred_buffer_transform (void              *data,
++                                            struct wl_surface *wl_surface,
++                                            uint32_t           transform)
++{
++}
++
+ static const struct wl_surface_listener pointer_surface_listener = {
+   pointer_surface_enter,
+-  pointer_surface_leave
++  pointer_surface_leave,
++  pointer_surface_preferred_buffer_scale,
++  pointer_surface_preferred_buffer_transform,
+ };
+ 
+ static void
+-- 
+2.45.1
+

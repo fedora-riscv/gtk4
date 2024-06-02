@@ -32,6 +32,9 @@ License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.15/gtk-%{version}.tar.xz
 
+# https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/7331
+Patch0:         0001-wayland-Add-missing-listeners.patch
+
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  docbook-style-xsl
