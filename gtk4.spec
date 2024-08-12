@@ -6,6 +6,7 @@
 %global pango_version 1.52.0
 %global cairo_version 1.18.0
 %global gdk_pixbuf_version 2.30.0
+%global gstreamer_version 1.24.0
 %global wayland_protocols_version 1.31
 %global wayland_version 1.21.0
 %global epoxy_version 1.4
@@ -24,7 +25,7 @@
 %endif
 
 Name:           gtk4
-Version:        4.15.4
+Version:        4.15.5
 Release:        %autorelease
 Summary:        GTK graphical user interface library
 
@@ -52,7 +53,7 @@ BuildRequires:  pkgconfig(gdk-pixbuf-2.0) >= %{gdk_pixbuf_version}
 BuildRequires:  pkgconfig(glib-2.0) >= %{glib2_version}
 BuildRequires:  pkgconfig(gobject-introspection-1.0)
 BuildRequires:  pkgconfig(graphene-gobject-1.0)
-BuildRequires:  pkgconfig(gstreamer-player-1.0)
+BuildRequires:  pkgconfig(gstreamer-player-1.0) >= %{gstreamer_version}
 BuildRequires:  pkgconfig(json-glib-1.0)
 BuildRequires:  pkgconfig(libjpeg)
 BuildRequires:  pkgconfig(libpng)
@@ -88,6 +89,7 @@ Requires: cairo%{?_isa} >= %{cairo_version}
 Requires: cairo-gobject%{?_isa} >= %{cairo_version}
 Requires: glib2%{?_isa} >= %{glib2_version}
 Requires: libepoxy%{?_isa} >= %{epoxy_version}
+Requires: gstreamer1-plugins-bad-free-libs%{?_isa} >= %{gstreamer_version}
 Requires: libwayland-client%{?_isa} >= %{wayland_version}
 Requires: libwayland-cursor%{?_isa} >= %{wayland_version}
 Requires: pango%{?_isa} >= %{pango_version}
