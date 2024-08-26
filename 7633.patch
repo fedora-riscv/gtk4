@@ -1,0 +1,228 @@
+From f3ac0535f8d520c32efed587dfb006f23ea3ee34 Mon Sep 17 00:00:00 2001
+From: Benjamin Otte <otte@redhat.com>
+Date: Tue, 20 Aug 2024 01:03:32 +0200
+Subject: [PATCH 1/4] gl: Use the shared GL context when creating GL textures
+
+the non-shared context's surface must survive the lifetime of the
+GL texture, and when the renderer gets unrealized the surface goes away,
+but we cannot guarantee that all GL textures have been destroyed by
+then.
+
+So better use a context we know will survive becuase it isn't bound to a
+surface.
+---
+ gsk/gl/gskgldriver.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/gsk/gl/gskgldriver.c b/gsk/gl/gskgldriver.c
+index b927f982440..9dd53838113 100644
+--- a/gsk/gl/gskgldriver.c
++++ b/gsk/gl/gskgldriver.c
+@@ -1842,14 +1842,14 @@ gsk_gl_driver_create_gdk_texture (GskGLDriver     *self,
+ 
+   state = g_new0 (GskGLTextureState, 1);
+   state->texture_id = texture_id;
+-  state->context = g_object_ref (self->command_queue->context);
+-  if (gdk_gl_context_has_feature (self->command_queue->context, GDK_GL_FEATURE_SYNC))
++  state->context = g_object_ref (self->shared_command_queue->context);
++  if (gdk_gl_context_has_feature (self->shared_command_queue->context, GDK_GL_FEATURE_SYNC))
+     state->sync = glFenceSync (GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+ 
+   g_hash_table_steal (self->textures, GUINT_TO_POINTER (texture_id));
+ 
+   builder = gdk_gl_texture_builder_new ();
+-  gdk_gl_texture_builder_set_context (builder, self->command_queue->context);
++  gdk_gl_texture_builder_set_context (builder, self->shared_command_queue->context);
+   gdk_gl_texture_builder_set_id (builder, texture_id);
+   gdk_gl_texture_builder_set_format (builder, format);
+   gdk_gl_texture_builder_set_width (builder, texture->width);
+-- 
+GitLab
+
+
+From c230546a2c2ae593aae22e8ff8a2936891106ec8 Mon Sep 17 00:00:00 2001
+From: Benjamin Otte <otte@redhat.com>
+Date: Mon, 19 Aug 2024 23:49:05 +0200
+Subject: [PATCH 2/4] wayland: Create EGL window in make_current() if necessary
+
+We make_current() before begin_frame() so doing it only in begin_frame()
+is too late.
+---
+ gdk/wayland/gdkglcontext-wayland.c | 20 +++++++++-----------
+ 1 file changed, 9 insertions(+), 11 deletions(-)
+
+diff --git a/gdk/wayland/gdkglcontext-wayland.c b/gdk/wayland/gdkglcontext-wayland.c
+index 01ca5293567..83feca9a2c4 100644
+--- a/gdk/wayland/gdkglcontext-wayland.c
++++ b/gdk/wayland/gdkglcontext-wayland.c
+@@ -46,16 +46,14 @@
+ 
+ G_DEFINE_TYPE (GdkWaylandGLContext, gdk_wayland_gl_context, GDK_TYPE_GL_CONTEXT)
+ 
+-static void
+-gdk_wayland_gl_context_begin_frame (GdkDrawContext  *draw_context,
+-                                    GdkMemoryDepth   depth,
+-                                    cairo_region_t  *region,
+-                                    GdkColorState  **out_color_state,
+-                                    GdkMemoryDepth  *out_depth)
++static gboolean
++gdk_wayland_gl_context_make_current (GdkGLContext *context,
++                                     gboolean      surfaceless)
+ {
+-  gdk_wayland_surface_ensure_wl_egl_window (gdk_draw_context_get_surface (draw_context));
++  if (!surfaceless)
++    gdk_wayland_surface_ensure_wl_egl_window (gdk_gl_context_get_surface (context));
+ 
+-  GDK_DRAW_CONTEXT_CLASS (gdk_wayland_gl_context_parent_class)->begin_frame (draw_context, depth, region, out_color_state, out_depth);
++  return GDK_GL_CONTEXT_CLASS (gdk_wayland_gl_context_parent_class)->make_current (context, surfaceless);
+ }
+ 
+ static void
+@@ -97,13 +95,13 @@ static void
+ gdk_wayland_gl_context_class_init (GdkWaylandGLContextClass *klass)
+ {
+   GdkDrawContextClass *draw_context_class = GDK_DRAW_CONTEXT_CLASS (klass);
+-  GdkGLContextClass *context_class = GDK_GL_CONTEXT_CLASS (klass);
++  GdkGLContextClass *gl_context_class = GDK_GL_CONTEXT_CLASS (klass);
+ 
+-  draw_context_class->begin_frame = gdk_wayland_gl_context_begin_frame;
+   draw_context_class->end_frame = gdk_wayland_gl_context_end_frame;
+   draw_context_class->empty_frame = gdk_wayland_gl_context_empty_frame;
+ 
+-  context_class->backend_type = GDK_GL_EGL;
++  gl_context_class->make_current = gdk_wayland_gl_context_make_current;
++  gl_context_class->backend_type = GDK_GL_EGL;
+ }
+ 
+ static void
+-- 
+GitLab
+
+
+From f650f96b691aec71f95e8d0e0100ef4c6a1e043d Mon Sep 17 00:00:00 2001
+From: Benjamin Otte <otte@redhat.com>
+Date: Mon, 19 Aug 2024 23:27:30 +0200
+Subject: [PATCH 3/4] egl: Don't bind to NULL surface unless surfaceless
+
+We need to ensure that an EGL surface exists before we call
+eglMakeCurrent() with it. Otherwise we might end up binding to
+EGL_NO_SURFACE and then never revising that decision.
+Which leads to not rendering to the backbuffer, but into the void.
+
+Fixes X11 rendering being black
+
+Fixes #6930
+---
+ gdk/gdksurface.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/gdk/gdksurface.c b/gdk/gdksurface.c
+index 51dc4fcf0c8..8a1b4eefc86 100644
+--- a/gdk/gdksurface.c
++++ b/gdk/gdksurface.c
+@@ -1160,6 +1160,8 @@ gdk_surface_get_egl_surface (GdkSurface *self)
+ {
+   GdkSurfacePrivate *priv = gdk_surface_get_instance_private (self);
+ 
++  gdk_surface_ensure_egl_surface (self, priv->egl_surface_depth);
++
+   return priv->egl_surface;
+ }
+ 
+@@ -1172,6 +1174,14 @@ gdk_surface_ensure_egl_surface (GdkSurface     *self,
+ 
+   g_return_val_if_fail (priv->egl_native_window != NULL, depth);
+ 
++  if (depth == GDK_MEMORY_NONE)
++    {
++      if (priv->egl_surface_depth == GDK_MEMORY_NONE)
++        depth = GDK_MEMORY_U8;
++      else
++        depth = priv->egl_surface_depth;
++    }
++
+   if (priv->egl_surface_depth != depth &&
+       priv->egl_surface != NULL &&
+       gdk_display_get_egl_config (display, priv->egl_surface_depth) != gdk_display_get_egl_config (display, depth))
+-- 
+GitLab
+
+
+From f6a8ba0ccb5d87d2468e6426ea4b3d386d1cf3d6 Mon Sep 17 00:00:00 2001
+From: Benjamin Otte <otte@redhat.com>
+Date: Tue, 20 Aug 2024 00:32:10 +0200
+Subject: [PATCH 4/4] gpu: The colorstate op doesn't need a colorstates arg
+
+It's using the same colorstate all the time: any premultiplied.
+
+So just hardcode it.
+---
+ gsk/gpu/gskgpucrossfadeop.c        |  3 +--
+ gsk/gpu/gskgpucrossfadeopprivate.h |  1 -
+ gsk/gpu/gskgpunodeprocessor.c      | 10 ----------
+ 3 files changed, 1 insertion(+), 13 deletions(-)
+
+diff --git a/gsk/gpu/gskgpucrossfadeop.c b/gsk/gpu/gskgpucrossfadeop.c
+index 3a24b40269f..81115531c5e 100644
+--- a/gsk/gpu/gskgpucrossfadeop.c
++++ b/gsk/gpu/gskgpucrossfadeop.c
+@@ -53,7 +53,6 @@ static const GskGpuShaderOpClass GSK_GPU_CROSS_FADE_OP_CLASS = {
+ void
+ gsk_gpu_cross_fade_op (GskGpuFrame             *frame,
+                        GskGpuShaderClip         clip,
+-                       GskGpuColorStates        color_states,
+                        const graphene_rect_t   *rect,
+                        const graphene_point_t  *offset,
+                        float                    opacity,
+@@ -65,7 +64,7 @@ gsk_gpu_cross_fade_op (GskGpuFrame             *frame,
+ 
+   gsk_gpu_shader_op_alloc (frame,
+                            &GSK_GPU_CROSS_FADE_OP_CLASS,
+-                           color_states,
++                           gsk_gpu_color_states_create_equal (TRUE, TRUE),
+                            0,
+                            clip,
+                            (GskGpuImage *[2]) { start->image, end->image },
+diff --git a/gsk/gpu/gskgpucrossfadeopprivate.h b/gsk/gpu/gskgpucrossfadeopprivate.h
+index a6b86ec02f7..858fb587be8 100644
+--- a/gsk/gpu/gskgpucrossfadeopprivate.h
++++ b/gsk/gpu/gskgpucrossfadeopprivate.h
+@@ -8,7 +8,6 @@ G_BEGIN_DECLS
+ 
+ void                    gsk_gpu_cross_fade_op                           (GskGpuFrame                    *frame,
+                                                                          GskGpuShaderClip                clip,
+-                                                                         GskGpuColorStates               color_states,
+                                                                          const graphene_rect_t          *rect,
+                                                                          const graphene_point_t         *offset,
+                                                                          float                           opacity,
+diff --git a/gsk/gpu/gskgpunodeprocessor.c b/gsk/gpu/gskgpunodeprocessor.c
+index 6d943328952..ac94b00f2c3 100644
+--- a/gsk/gpu/gskgpunodeprocessor.c
++++ b/gsk/gpu/gskgpunodeprocessor.c
+@@ -265,15 +265,6 @@ gsk_gpu_node_processor_color_states_explicit (GskGpuNodeProcessor *self,
+                                       alt_premultiplied);
+ }
+ 
+-static inline GskGpuColorStates
+-gsk_gpu_node_processor_color_states_for_rgba (GskGpuNodeProcessor *self)
+-{
+-  return gsk_gpu_color_states_create (self->ccs,
+-                                      TRUE,
+-                                      GDK_COLOR_STATE_SRGB,
+-                                      FALSE);
+-}
+-
+ static void
+ rect_round_to_pixels (const graphene_rect_t  *src,
+                       const graphene_vec2_t  *pixel_scale,
+@@ -2845,7 +2836,6 @@ gsk_gpu_node_processor_add_cross_fade_node (GskGpuNodeProcessor *self,
+ 
+   gsk_gpu_cross_fade_op (self->frame,
+                          gsk_gpu_clip_get_shader_clip (&self->clip, &self->offset, &node->bounds),
+-                         gsk_gpu_node_processor_color_states_for_rgba (self),
+                          &node->bounds,
+                          &self->offset,
+                          self->opacity,
+-- 
+GitLab
+
