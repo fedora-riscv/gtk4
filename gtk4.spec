@@ -32,12 +32,6 @@ Summary:        GTK graphical user interface library
 License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.15/gtk-%{version}.tar.xz
-# https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/7633
-# https://gitlab.gnome.org/GNOME/gtk/-/issues/6930
-# https://bugzilla.redhat.com/show_bug.cgi?id=2307728
-# Fix problems with X11 backend on gl/ngl that break a dialog on
-# Budgie, and may affect GNOME X sessions
-Patch:          7633.patch
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
