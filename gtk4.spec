@@ -25,18 +25,13 @@
 %endif
 
 Name:           gtk4
-Version:        4.16.0
+Version:        4.16.1
 Release:        %autorelease
 Summary:        GTK graphical user interface library
 
 License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.16/gtk-%{version}.tar.xz
-
-# https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/7704
-# https://gitlab.gnome.org/GNOME/gtk/-/issues/6996
-# Fix printing when there is only one printer
-Patch:          0001-print-dialog-Fix-initial-selection.patch
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
