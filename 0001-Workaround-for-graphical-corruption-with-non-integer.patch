@@ -1,0 +1,34 @@
+From 259172ccd9d0a607e55aa8576bcc1d85a2631483 Mon Sep 17 00:00:00 2001
+From: Asahi Lina <lina@asahilina.net>
+Date: Sat, 9 Nov 2024 21:24:48 +0900
+Subject: [PATCH] Workaround for graphical corruption with non-integer scales
+
+GTK4 issues illegal render ops with blending and uninitialized buffers.
+Work around it by always clearing the buffer, even if the render op is
+dont-care.
+
+https://gitlab.gnome.org/GNOME/gtk/-/issues/7146
+
+Signed-off-by: Asahi Lina <lina@asahilina.net>
+---
+ gsk/gpu/gskgpurenderpassop.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/gsk/gpu/gskgpurenderpassop.c b/gsk/gpu/gskgpurenderpassop.c
+index 8894f4229db9..00ea74fd98d0 100644
+--- a/gsk/gpu/gskgpurenderpassop.c
++++ b/gsk/gpu/gskgpurenderpassop.c
+@@ -373,6 +373,10 @@ gsk_gpu_render_pass_begin_op (GskGpuFrame                 *frame,
+   self->load_op = load_op;
+   if (self->load_op == GSK_GPU_LOAD_OP_CLEAR)
+     gsk_gpu_vec4_to_float (clear_color, self->clear_color);
++  else if (self->load_op == GSK_GPU_LOAD_OP_DONT_CARE) {
++    self->load_op = GSK_GPU_LOAD_OP_CLEAR;
++    memset(self->clear_color, 0, sizeof(float) * 4);
++  }
+   self->pass_type = pass_type;
+ }
+ 
+-- 
+2.47.0
+

@@ -32,6 +32,7 @@ Summary:        GTK graphical user interface library
 License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.17/gtk-%{version}.tar.xz
+Patch0:         0001-Workaround-for-graphical-corruption-with-non-integer.patch
 
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
