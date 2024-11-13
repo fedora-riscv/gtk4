@@ -33,6 +33,9 @@ License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.16/gtk-%{version}.tar.xz
 
+# https://gitlab.gnome.org/GNOME/gtk/-/issues/7146
+Patch:          0001-Workaround-for-graphical-corruption-with-non-integer-scales.patch
+
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  docbook-style-xsl
