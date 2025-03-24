@@ -25,7 +25,7 @@
 %endif
 
 Name:           gtk4
-Version:        4.16.5
+Version:        4.16.13
 Release:        %autorelease
 Summary:        GTK graphical user interface library
 
