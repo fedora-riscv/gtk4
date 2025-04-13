@@ -34,6 +34,12 @@ License:        LGPL-2.0-or-later
 URL:            https://www.gtk.org
 Source0:        https://download.gnome.org/sources/gtk/4.18/gtk-%{version}.tar.xz
 
+# backport commits for https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/8459
+# to address performance regressions and redrawing issues with xwayland windows
+Patch:          https://gitlab.gnome.org/GNOME/gtk/-/commit/b99179d.patch
+Patch:          https://gitlab.gnome.org/GNOME/gtk/-/commit/fe2fb86.patch
+Patch:          https://gitlab.gnome.org/GNOME/gtk/-/commit/08a6c85.patch
+
 BuildRequires:  cups-devel
 BuildRequires:  desktop-file-utils
 BuildRequires:  docbook-style-xsl
