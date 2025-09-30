@@ -26,7 +26,7 @@
 %endif
 
 Name:           gtk4
-Version:        4.20.1
+Version:        4.20.2
 Release:        %autorelease
 Summary:        GTK graphical user interface library
 
@@ -217,7 +217,7 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/*.desktop
 %doc AUTHORS NEWS README.md
 %{_bindir}/gtk4-launch
 %{_bindir}/gtk4-update-icon-cache
-%{_libdir}/libgtk-4.so.1*
+%{_libdir}/libgtk-4.so.1{,.*}
 %dir %{_libdir}/gtk-4.0
 %{_libdir}/gtk-4.0/modules
 %{_libdir}/girepository-1.0/
