@@ -2,6 +2,14 @@
 %global with_broadway 1
 %endif
 
+%ifarch riscv64
+# The debuginfo failed to read on riscv64
+# Disable automatic creation of compressed debug packages (dwz/debugedit)
+# This prevents the Bad string pointer index error.
+%define debug_package %{nil}
+%define __debug_install_post %{nil}
+%endif
+
 %global glib2_version 2.80.0
 %global pango_version 1.56.0
 %global cairo_version 1.18.0
@@ -27,7 +35,7 @@
 
 Name:           gtk4
 Version:        4.20.2
-Release:        %autorelease
+Release:        %autorelease -e rv64
 Summary:        GTK graphical user interface library
 
 # Most files are either LGPL-2.0-or-later or LGPL-2.1-or-later.
